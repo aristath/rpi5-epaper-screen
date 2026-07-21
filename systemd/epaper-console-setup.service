@@ -1,0 +1,11 @@
+[Unit]
+Description=Configure Waveshare e-paper Linux console
+After=systemd-vconsole-setup.service getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/epaper-console-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,32 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "brcm,bcm2712";
+
+	fragment@0 {
+		target = <&spidev0>;
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@1 {
+		target = <&spi0>;
+		__overlay__ {
+			status = "okay";
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			epaper@0 {
+				compatible = "waveshare,4in26-epaper-hat";
+				reg = <0>;
+				spi-max-frequency = <4000000>;
+				reset-gpios = <&gpio 17 0>;
+				busy-gpios = <&gpio 24 0>;
+				dc-gpios = <&gpio 25 0>;
+				pwr-gpios = <&gpio 18 0>;
+			};
+		};
+	};
+};

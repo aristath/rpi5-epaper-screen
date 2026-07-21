@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+TTY=/dev/tty1
+FONT=/usr/share/consolefonts/Lat15-TerminusBold32x16.psf.gz
+CURSOR_BLINK=/sys/class/graphics/fbcon/cursor_blink
+
+for _ in $(seq 1 30); do
+	if [ -e /dev/fb0 ] && [ -e "$TTY" ]; then
+		break
+	fi
+	sleep 1
+done
+
+if [ -e "$CURSOR_BLINK" ]; then
+	echo 0 > "$CURSOR_BLINK" || true
+fi
+
+if [ -r "$FONT" ]; then
+	setfont -C "$TTY" "$FONT"
+fi
+
+TERM=linux setterm --foreground black --background white --clear --store > "$TTY"
+printf '\033[?25l' > "$TTY"

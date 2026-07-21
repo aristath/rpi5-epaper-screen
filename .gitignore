@@ -1,0 +1,14 @@
+*.cmd
+*.dtbo
+*.ko
+*.mod
+*.mod.c
+*.o
+*.order
+*.symvers
+.cache.mk
+.module-common.o
+.modules.order.cmd
+.tmp_versions/
+Module.symvers
+modules.order
