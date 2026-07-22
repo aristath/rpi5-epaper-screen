@@ -2,7 +2,7 @@
 set -eu
 
 TTY=/dev/tty1
-FONT=/usr/share/consolefonts/Lat15-TerminusBold32x16.psf.gz
+FONT=/usr/share/consolefonts/Lat15-TerminusBold28x14.psf.gz
 CURSOR_BLINK=/sys/class/graphics/fbcon/cursor_blink
 
 for _ in $(seq 1 30); do

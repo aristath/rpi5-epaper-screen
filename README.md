@@ -53,8 +53,8 @@ using this driver.
 ## Display Behavior
 
 The panel stays at its physical resolution, `800x480`. The terminal is made
-readable by applying a 16x32 console font, giving an effective text grid of
-about `50x15`.
+readable by applying a 14x28 console font, giving an effective text grid of
+about `57x17`.
 
 The Waveshare black/white update path writes panel RAM command `0x24` and then
 activates the display with command `0x22` followed by `0x20`, matching the
@@ -148,7 +148,7 @@ graphical.target inactive
 fb0 name: ssd16xxdrmfb
 fb0 virtual size: 800,480
 cursor_blink: 0
-tty1 size: 15 50
+tty1 size: 17 57
 spi0.0 driver: ssd16xx
 full_refresh_interval: 25
 ```
