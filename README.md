@@ -15,7 +15,7 @@ This repository contains:
 The implementation was validated on a Raspberry Pi 5 running:
 
 ```text
-Linux 6.18.34+rpt-rpi-2712 aarch64
+Linux 6.18.50+rpt-rpi-2712 aarch64
 Root: /dev/nvme0n1p2
 Boot firmware: /dev/nvme0n1p1
 Target: multi-user.target
@@ -75,7 +75,7 @@ Set it to `0` to disable automatic full-refresh promotion.
 Install these on the Raspberry Pi:
 
 ```sh
-sudo apt install build-essential device-tree-compiler raspberrypi-kernel-headers console-setup
+sudo apt install build-essential device-tree-compiler raspberrypi-kernel-headers console-setup dkms
 ```
 
 The module must be built on the Pi, or on a machine with matching Raspberry Pi
@@ -105,7 +105,9 @@ sudo ./scripts/install.sh
 The installer:
 
 - Builds the module and overlay.
-- Installs `panel-ssd16xx.ko` into `/lib/modules/$(uname -r)/extra/`.
+- Registers `panel_ssd16xx` with DKMS and installs it for the selected kernel.
+- Enables DKMS autoinstall so the driver is rebuilt when a future kernel and
+  its matching headers are installed.
 - Installs `waveshare-4in26-epaper-hat.dtbo` into
   `/boot/firmware/overlays/`.
 - Enables `dtoverlay=waveshare-4in26-epaper-hat` in
@@ -138,6 +140,7 @@ cat /sys/class/graphics/fbcon/cursor_blink
 stty size -F /dev/tty1
 readlink /sys/bus/spi/devices/spi0.0/driver
 cat /sys/module/panel_ssd16xx/parameters/full_refresh_interval
+dkms status panel-ssd16xx/1.0.0
 ```
 
 Expected:
@@ -151,6 +154,7 @@ cursor_blink: 0
 tty1 size: 17 57
 spi0.0 driver: ssd16xx
 full_refresh_interval: 25
+panel-ssd16xx/1.0.0: installed
 ```
 
 ## Files
@@ -158,6 +162,7 @@ full_refresh_interval: 25
 ```text
 src/panel-ssd16xx.c
 src/Makefile
+dkms.conf
 overlays/waveshare-4in26-epaper-hat-overlay.dts
 scripts/build.sh
 scripts/install.sh

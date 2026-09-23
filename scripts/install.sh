@@ -5,6 +5,9 @@ repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 kernel=${KERNEL:-$(uname -r)}
 overlay_name=waveshare-4in26-epaper-hat
 config=/boot/firmware/config.txt
+dkms_module=panel-ssd16xx
+dkms_version=1.0.0
+dkms_source_dir=/usr/src/$dkms_module-$dkms_version
 install_autologin=1
 sudo_args=
 
@@ -42,12 +45,24 @@ if [ "$(id -u)" -ne 0 ]; then
 	exec sudo "$0" $sudo_args
 fi
 
+if ! command -v dkms >/dev/null 2>&1; then
+	printf '%s\n' "Error: dkms is required. Install it with: sudo apt install dkms" >&2
+	exit 1
+fi
+
 "$repo_dir/scripts/build.sh"
 
-install -D -m 0644 \
-	"$repo_dir/src/panel-ssd16xx.ko" \
-	"/lib/modules/$kernel/extra/panel-ssd16xx.ko"
-depmod -a "$kernel"
+install -d -m 0755 "$dkms_source_dir/src"
+install -m 0644 "$repo_dir/dkms.conf" "$dkms_source_dir/dkms.conf"
+install -m 0644 "$repo_dir/src/Makefile" "$dkms_source_dir/src/Makefile"
+install -m 0644 \
+	"$repo_dir/src/panel-ssd16xx.c" \
+	"$dkms_source_dir/src/panel-ssd16xx.c"
+
+if [ ! -e "/var/lib/dkms/$dkms_module/$dkms_version/source" ]; then
+	dkms add -m "$dkms_module" -v "$dkms_version"
+fi
+dkms install --force -m "$dkms_module" -v "$dkms_version" -k "$kernel"
 
 install -D -m 0644 \
 	"$repo_dir/overlays/$overlay_name.dtbo" \
@@ -89,4 +104,5 @@ if command -v update-initramfs >/dev/null 2>&1; then
 fi
 
 printf '%s\n' "Installed. Config backup: $backup"
+printf '%s\n' "DKMS will rebuild the driver automatically for future kernels."
 printf '%s\n' "Reboot to load the e-paper framebuffer driver."
